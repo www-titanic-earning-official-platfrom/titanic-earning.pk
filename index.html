@@ -216,9 +216,26 @@
         <div class="modal-box">
             <div class="modal-title"><i class="fas fa-bell"></i> NOTIFICATION</div>
             <div id="notif-text" class="modal-text"></div>
-            <!-- BUTTON UNLOCK WITH EXTERNAL TRIGGER (NEW) -->
+            <!-- BUTTON UNLOCK WITH EXTERNAL TRIGGER -->
             <button id="notif-link-btn" class="modal-close-btn" style="background:#2ecc71; margin-bottom: 10px; display:none;"><i class="fas fa-external-link-alt"></i> Open Link</button>
             <button class="modal-close-btn" onclick="closeNotification()">Got it!</button>
+        </div>
+    </div>
+
+    <!-- PAYMENT METHOD SELECTION MODAL (EASYPAISA / JAZZCASH) -->
+    <div id="payment-method-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title"><i class="fas fa-wallet"></i> SELECT PAYMENT METHOD</div>
+            <p id="pm-modal-plan-info" style="font-size:13px; color:#666; margin-bottom:15px;">Choose your preferred payment method to continue:</p>
+            <button onclick="proceedToPayment('EasyPaisa')" class="modal-close-btn" style="background:#2ecc71; margin-bottom:10px; font-size:16px; padding:12px;">
+                <i class="fas fa-mobile-alt"></i> EasyPaisa
+            </button>
+            <button onclick="proceedToPayment('JazzCash')" class="modal-close-btn" style="background:#c0392b; margin-bottom:10px; font-size:16px; padding:12px;">
+                <i class="fas fa-mobile-alt"></i> JazzCash
+            </button>
+            <button onclick="closePaymentMethodModal()" class="modal-close-btn" style="background:#95a5a6; font-size:13px; padding:8px;">
+                Cancel
+            </button>
         </div>
     </div>
 
@@ -284,6 +301,8 @@
                 </div>
                 <ul class="menu-list" id="sidebar-menu-list">
                     <li><span onclick="goTo('page-dashboard')"><i class="fas fa-ad"></i> Google Ads</span></li>
+                    <!-- WALLET MOVED TO SECOND POSITION -->
+                    <li><span onclick="goTo('page-wallet')"><i class="fas fa-wallet"></i> Wallet</span></li>
                     <li><span onclick="goTo('page-renew')"><i class="fas fa-sync-alt" style="color:#2ecc71;"></i> Renew / upgrade plan</span></li>
                     <li><span onclick="goTo('page-myprofile')"><i class="fas fa-user-cog"></i> My Profile</span></li>
                     <li><span onclick="goTo('page-promo-available')"><i class="fas fa-tags"></i> Promo Code Available</span></li>
@@ -294,7 +313,6 @@
                     <li><span onclick="goTo('page-ranking')"><i class="fas fa-chart-line" style="color:#f1c40f;"></i> Leaderboard</span></li>
                     <li><span onclick="goTo('page-invite')"><i class="fas fa-user-plus"></i> Invite Friends</span></li>
                     <li><span onclick="goTo('page-earning-history')"><i class="fas fa-history"></i> Receive Money History</span></li>
-                    <li><span onclick="goTo('page-wallet')"><i class="fas fa-wallet"></i> Wallet</span></li>
                     <!-- RENAMED FROM CUSTOMER SERVICE TO SUPPORT -->
                     <li><span onclick="goTo('page-support')"><i class="fas fa-headset"></i> Support</span></li>
                     <li><a id="sidebar-group-link" href="https://whatsapp.com/channel/0029VbCcWry1nozD2cDpPb18" target="_blank"><i class="fab fa-whatsapp"></i> Group Link</a></li>
@@ -337,11 +355,11 @@
                 </div>
                 <div id="page-payment" class="page">
                     <span onclick="goTo('page-plans')" style="color:#3498db; cursor:pointer; font-weight:bold;"><i class="fas fa-arrow-left"></i> Back</span>
-                    <div class="profile-card" style="margin-top:15px; background:#3498db; color:white; text-align:center;">
-                        <h2>SEND EASYPAISA RAAST PAYMENT  </h2>
+                    <div id="payment-receiver-card" class="profile-card" style="margin-top:15px; background:#3498db; color:white; text-align:center;">
+                        <h2 id="payment-method-title">SEND EASYPAISA PAYMENT</h2>
                         <h1 id="payment-admin-name" style="color:#ffeb3b; margin:5px 0;">M.com</h1>
                         <h3 id="payment-admin-iban" style="letter-spacing:1px; margin-bottom:10px;">pk.com</h3>
-                        <button onclick="copyAdminIBAN()" style="background:#2ecc71; color:white; border:none; padding:8px 20px; border-radius:5px; cursor:pointer; font-weight:bold; font-size:14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"><i class="fas fa-copy"></i> Copy IBAN</button>
+                        <button onclick="copyAdminIBAN('payment')" style="background:#2ecc71; color:white; border:none; padding:8px 20px; border-radius:5px; cursor:pointer; font-weight:bold; font-size:14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"><i class="fas fa-copy"></i> Copy Number / IBAN</button>
                     </div>
                     <div class="profile-card">
                         <h3>Submit Details</h3><p id="selected-plan-text" style="color:#777;"></p>
@@ -364,11 +382,17 @@
                     <div class="profile-card" id="renew-status-card" style="display:none; text-align:center;"></div>
 
                     <div class="profile-card" id="renew-form-card">
-                        <div style="background:#3498db; color:white; text-align:center; padding:15px; border-radius:8px; margin-bottom:15px;">
-                            <h2>SEND EASYPAISA RAAST PAYMENT</h2>
+                        <label class="auth-label">Select Payment Method</label>
+                        <select id="renewMethodSelect" class="form-control" onchange="updateRenewPaymentInfo()">
+                            <option value="EasyPaisa">EasyPaisa</option>
+                            <option value="JazzCash">JazzCash</option>
+                        </select>
+
+                        <div id="renew-receiver-card" style="background:#3498db; color:white; text-align:center; padding:15px; border-radius:8px; margin-bottom:15px;">
+                            <h2 id="renew-method-title">SEND EASYPAISA PAYMENT</h2>
                             <h1 id="renew-admin-name" style="color:#ffeb3b; margin:5px 0;">M.com</h1>
                             <h3 id="renew-admin-iban" style="letter-spacing:1px; margin-bottom:10px;">PK.com</h3>
-                            <button onclick="copyAdminIBAN()" style="background:#2ecc71; color:white; border:none; padding:8px 20px; border-radius:5px; cursor:pointer; font-weight:bold; font-size:14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"><i class="fas fa-copy"></i> Copy IBAN</button>
+                            <button onclick="copyAdminIBAN('renew')" style="background:#2ecc71; color:white; border:none; padding:8px 20px; border-radius:5px; cursor:pointer; font-weight:bold; font-size:14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"><i class="fas fa-copy"></i> Copy Number / IBAN</button>
                         </div>
                         <p style="font-size:12px; color:#555; margin-bottom:10px;">Your new plan will automatically activate the second your current plan expires!</p>
                         
@@ -563,7 +587,7 @@
                         <p style="font-size:13px; color:#777;"><span id="lvl-vids">0</span> / <span id="lvl-required-text">100</span> Videos Watched</p>
                     </div>
                     <div class="profile-card">
-                        <h3>Claim Level Rewards (Rs. 50)</h3>
+                        <h3>Claim Level Rewards (Rs. <span id="lvl-reward-amt-title">50</span>)</h3>
                         <div id="levels-claim-container" style="margin-top:10px;"></div>
                     </div>
                     <div class="profile-card">
@@ -614,7 +638,6 @@
                         <div class="rank-tabs-container">
                             <button class="rank-tab active" onclick="switchRankingTab('total_profit', this)">Total Profit</button>
                             <button class="rank-tab" onclick="switchRankingTab('plan', this)">By Plan</button>
-                            <!-- NEW "BY LEVEL" RANK TAB ADDED -->
                             <button class="rank-tab" onclick="switchRankingTab('level', this)">By Level</button>
                             <button class="rank-tab" onclick="switchRankingTab('invite', this)">Top Invites</button>
                             <button class="rank-tab" onclick="switchRankingTab('withdraw', this)">Top Withdraw</button>
@@ -743,6 +766,47 @@
                             <p style="font-size:11px; color:#555; margin-top:5px;">When active, users must watch a dynamic randomized number of ads (between 2 and 9) to earn their standard plan's total daily payout.</p>
                         </div>
 
+                        <!-- REWARDS & LEVEL REWARD EDIT SETTINGS (NEW) -->
+                        <div style="background:#e8f5e9; padding:10px; border-radius:8px; margin-bottom:15px; border:1px solid #a3e4d7;">
+                            <label class="auth-label" style="color:#1e8449; font-weight:bold;"><i class="fas fa-trophy"></i> Edit Rewards & Level Earning (Rs)</label>
+                            
+                            <label class="auth-label" style="font-size:11px; margin-top:5px;">Daily Reward Amount (Rs)</label>
+                            <input type="number" id="set-rew-daily" class="form-control" placeholder="20" style="background:#fff; border-color:#2ecc71;">
+
+                            <label class="auth-label" style="font-size:11px; margin-top:5px;">Weekly Reward Amount (Rs)</label>
+                            <input type="number" id="set-rew-weekly" class="form-control" placeholder="40" style="background:#fff; border-color:#2ecc71;">
+
+                            <label class="auth-label" style="font-size:11px; margin-top:5px;">Monthly Reward Amount (Rs)</label>
+                            <input type="number" id="set-rew-monthly" class="form-control" placeholder="80" style="background:#fff; border-color:#2ecc71;">
+
+                            <label class="auth-label" style="font-size:11px; margin-top:5px;">Yearly Reward Amount (Rs)</label>
+                            <input type="number" id="set-rew-yearly" class="form-control" placeholder="250" style="background:#fff; border-color:#2ecc71;">
+
+                            <label class="auth-label" style="font-size:11px; margin-top:5px; color:#1b4f72;">Level Complete Reward Amount (Rs)</label>
+                            <input type="number" id="set-level-reward" class="form-control" placeholder="50" style="background:#fff; border-color:#3498db;">
+                        </div>
+
+                        <!-- SEPARATE PAYMENT RECEIVER SETTINGS: EASYPAISA & JAZZCASH (NEW) -->
+                        <div style="background:#ebf5fb; padding:10px; border-radius:8px; margin-bottom:15px; border:1px solid #85c1e9;">
+                            <label class="auth-label" style="color:#1b4f72; font-weight:bold;"><i class="fas fa-university"></i> Payment Accounts (Separate Boxes)</label>
+                            
+                            <div style="background:#fff; padding:8px; border-radius:6px; border:1px solid #2ecc71; margin-bottom:10px;">
+                                <label class="auth-label" style="color:#27ae60;">EasyPaisa Account Details</label>
+                                <label class="auth-label" style="font-size:11px;">EasyPaisa Receiver Name</label>
+                                <input type="text" id="set-ep-name" class="form-control" placeholder="EasyPaisa Account Name" style="margin-bottom:6px;">
+                                <label class="auth-label" style="font-size:11px;">EasyPaisa Number / IBAN</label>
+                                <input type="text" id="set-ep-number" class="form-control" placeholder="03XXXXXXXXX or IBAN" style="margin-bottom:0;">
+                            </div>
+
+                            <div style="background:#fff; padding:8px; border-radius:6px; border:1px solid #e74c3c;">
+                                <label class="auth-label" style="color:#c0392b;">JazzCash Account Details</label>
+                                <label class="auth-label" style="font-size:11px;">JazzCash Receiver Name</label>
+                                <input type="text" id="set-jc-name" class="form-control" placeholder="JazzCash Account Name" style="margin-bottom:6px;">
+                                <label class="auth-label" style="font-size:11px;">JazzCash Number / IBAN</label>
+                                <input type="text" id="set-jc-number" class="form-control" placeholder="03XXXXXXXXX or IBAN" style="margin-bottom:0;">
+                            </div>
+                        </div>
+
                         <!-- OTP EXPIRE & VALIDITY CONTROLS -->
                         <div style="background:#f4f6f7; padding:10px; border-radius:8px; margin-bottom:15px; border:1px solid #bdc3c7;">
                             <label class="auth-label" style="color:#2c3e50;"><i class="fas fa-clock"></i> OTP Code Settings</label>
@@ -769,7 +833,7 @@
                             <p style="font-size:10px; color:#555; margin-top:5px; line-height:1.3;">Activating either option triggers an instant deep scan across all registered user accounts. Rulebreakers are permanently banned automatically with detailed descriptions.</p>
                         </div>
 
-                        <!-- NEW: EXTRA WITHWAL CONDITIONS & MAX LEVEL DAILY SALARY EDIT OPTIONS -->
+                        <!-- EXTRA WITHDRAWAL CONDITIONS & MAX LEVEL DAILY SALARY EDIT OPTIONS -->
                         <div style="background:#f4f6f7; padding:10px; border-radius:8px; margin-bottom:15px; border:1px solid #bdc3c7;">
                             <label class="auth-label" style="color:#2c3e50;"><i class="fas fa-wallet"></i> Extra Withdrawal Conditions Settings</label>
                             
@@ -803,7 +867,7 @@
                             <p style="font-size:11px; color:#555; margin-top:5px;">Set the primary company email address displayed on the Support view.</p>
                         </div>
 
-                        <!-- NEW: EDIT PREVIEW MODE MAXIMUM LIMIT -->
+                        <!-- EDIT PREVIEW MODE MAXIMUM LIMIT -->
                         <div style="background:#fdedec; padding:10px; border-radius:8px; margin-bottom:15px; border:1px solid #fadbd8;">
                             <label class="auth-label" style="color:#78281f;"><i class="fas fa-eye-slash"></i> Titanic Preview Mode Limit</label>
                             <input type="number" id="set-preview-limit" class="form-control" placeholder="5" style="background:#fff; border-color:#fadbd8;">
@@ -813,15 +877,9 @@
                         <label class="auth-label">Popup Notification Text (Leave empty to disable)</label>
                         <textarea id="set-notif" class="form-control" rows="3" placeholder="Enter important news or updates..."></textarea>
 
-                        <!-- NEW NOTIFICATION POPUP ACTION LINK FIELD (NEW) -->
+                        <!-- NOTIFICATION POPUP ACTION LINK FIELD -->
                         <label class="auth-label">Popup Notification Action Link (Optional)</label>
                         <input type="text" id="set-notif-link" class="form-control" placeholder="e.g. https://whatsapp.com/channel/...">
-                        
-                        <label class="auth-label">Payment Receiver Name</label>
-                        <input type="text" id="set-bank-name" class="form-control" placeholder="M.com">
-                        
-                        <label class="auth-label">Payment IBAN / Account Number</label>
-                        <input type="text" id="set-bank-iban" class="form-control" placeholder="PK.com">
                         
                         <label class="auth-label">Required Active Invites for Withdraw</label>
                         <input type="number" id="set-inv-limit" class="form-control" placeholder="5">
@@ -870,13 +928,14 @@
                         <label class="auth-label">Per Ad Reward (Rs)</label>
                         <input type="number" id="new-plan-reward" class="form-control" placeholder="e.g. 20">
                         <label class="auth-label">Validity (Days)</label>
-                        <input type="number" id="new-plan-days" class="form-control" placeholder="e.g. 30" value="30">
+                        <input type="number" id="new-plan-days" class="form-control" placeholder="e.g. 90" value="90">
                         <button onclick="adminCreatePlan()" class="auth-btn-new" style="background:#8e44ad; margin-bottom:0;">Add Plan</button>
                     </div>
 
-                    <!-- MANAGE / REMOVE PLANS -->
+                    <!-- MANAGE / EDIT AD EARNINGS / ON-OFF PLANS -->
                     <div class="admin-card" style="border-left-color: #e74c3c;">
-                        <h3 style="margin-bottom:10px; color:#e74c3c;"><i class="fas fa-trash-alt"></i> Manage / On-Off Plans</h3>
+                        <h3 style="margin-bottom:10px; color:#e74c3c;"><i class="fas fa-edit"></i> Manage Plans & Edit Ad Earnings</h3>
+                        <p style="font-size:12px; color:#666; margin-bottom:10px;">Edit any plan's Price, Daily Ads, or Per-Ad Reward (Rs) and click Save.</p>
                         <div id="admin-manage-plans"></div>
                     </div>
 
@@ -926,11 +985,10 @@
 
                         <p style="margin-bottom:15px;">Security is the fundamental pillar of our operational philosophy. We utilize advanced security protocols, including anti-copy protections and session timeout mechanisms, to defend your hard-earned capital. To maintain a high-quality community, we implement a strict invite-only registration process. Furthermore, we require every user to securely bind their phone number to their wallet. To prevent unauthorized activities, withdrawals are safeguarded by a two-step verification process requiring login password confirmation and a customized email verification code issued directly by the company.</p>
 
-                        <p style="margin-bottom:15px;">To make your journey exciting and rewarding, Titanic Earning features an engaging 100-level progression track. For every 100 ads viewed, you advance to the next level and unlock exclusive cash milestone rewards of Rs. 50. In addition, we offer a multi-tiered bonus structure including Daily, Weekly, Monthly, and Yearly loyal viewer claims. We also host a dynamic global leaderboard that celebrates our top earners, fostering a highly motivated, supportive community.</p>
+                        <p style="margin-bottom:15px;">To make your journey exciting and rewarding, Titanic Earning features an engaging 100-level progression track. For every 100 ads viewed, you advance to the next level and unlock exclusive cash milestone rewards. In addition, we offer a multi-tiered bonus structure including Daily, Weekly, Monthly, and Yearly loyal viewer claims. We also host a dynamic global leaderboard that celebrates our top earners, fostering a highly motivated, supportive community.</p>
 
                         <p style="margin-bottom:15px;">Seamless financial management is our priority. Our administrators manually review and approve every plan purchase and withdrawal transaction to ensure complete accuracy and eliminate errors. Backed by dedicated support, an email inquiry desk, and active official WhatsApp group updates, Titanic Earning represents more than just a platform—it is your trusted partner on the journey toward long-term financial success and digital prosperity. Join us today, share your invite link, and sail with us into a brighter financial future!</p>
 
-                        <!-- EXPANDED CONTENT STARTS HERE (750+ ADDITIONAL WORDS ADDED) -->
                         <h3 style="color:#ff5722; font-family:'Times New Roman', serif; font-size:20px; margin-top:25px; margin-bottom:10px; border-bottom:1.5px solid #ff5722; padding-bottom:5px;">Our Economic Model & Revenue-Sharing Framework</h3>
                         <p style="margin-bottom:15px;">The foundation of Titanic Earning lies within our robust ad-tech integration system. Standard micro-earning apps often suffer from rapid inflation or operational stagnation due to unbacked payouts. To address this, our platform operates on a validated revenue-sharing model. When users view video promotions, they are interacting with real-world digital marketing campaigns targeted for active demographic regions. Advertisers pay our structural network based on active view retention, audience click-through rates (CTR), and daily unique impressions. A major portion of this premium programmatic advertising revenue is systematically channeled back into our user pool. This ensures that every rupee disbursed in user balances corresponds to active corporate media marketing investments, preserving long-term stability.</p>
 
@@ -942,7 +1000,7 @@
                         <p style="margin-bottom:15px;">Furthermore, our financial transfer pipelines are designed to protect users' capital. No transaction on Titanic Earning is fully automated or handled by insecure third-party APIs. Every single package activation request, renewal submission, and bank withdrawal is audited manually by our accounting desk. When a user submits an EasyPaisa, JazzCash, or SadaPay transfer transaction ID (UID), our administrative backend cross-checks the digital ledger statements of our corporate accounts. Once verified, the user's plan is enabled. For withdrawals, this manual review mitigates unauthorized payouts, security leaks, and wallet hacking incidents, ensuring your funds always land safely in your authorized personal accounts.</p>
 
                         <h3 style="color:#ff5722; font-family:'Times New Roman', serif; font-size:20px; margin-top:25px; margin-bottom:10px; border-bottom:1.5px solid #ff5722; padding-bottom:5px;">Advanced Gamification & Daily Salary Rewards</h3>
-                        <p style="margin-bottom:15px;">Beyond standard daily ad tasks, we believe in active engagement and progression. The 100-Level progression track is designed to turn your work into an exciting journey. As you view video ads, your cumulative experience points climb, moving you through sequential milestone levels. Every time you cross a level threshold, you receive direct cash bonuses. Upon reaching our ultimate level, "Mex", you transition into our premium salary pool. Mex-level members receive a dedicated Daily Max Level Salary (configurable up to Rs. 250) directly into their wallets, regardless of their standard daily plan limitations. This loyalty dividend rewards dedicated long-term contributors who form the core support structure of our network.</p>
+                        <p style="margin-bottom:15px;">Beyond standard daily ad tasks, we believe in active engagement and progression. The 100-Level progression track is designed to turn your work into an exciting journey. As you view video ads, your cumulative experience points climb, moving you through sequential milestone levels. Every time you cross a level threshold, you receive direct cash bonuses. Upon reaching our ultimate level, "Mex", you transition into our premium salary pool. Mex-level members receive a dedicated Daily Max Level Salary directly into their wallets, regardless of their standard daily plan limitations. This loyalty dividend rewards dedicated long-term contributors who form the core support structure of our network.</p>
 
                         <p style="margin-bottom:15px;">Our loyalty bonuses are backed by structural retention reserves. The Daily, Weekly, Monthly, and Yearly rewards act as incentive mechanisms to maintain high daily active user (DAU) rates, which in turn elevates the platform's value to our digital marketing partners. This synergy creates a sustainable cycle: active members keep our ad metrics high, advertisers increase their media spending, and we distribute higher dividends back to our community.</p>
 
@@ -950,7 +1008,6 @@
                         <p style="margin-bottom:15px;">Titanic Earning grows organically through genuine referral dynamics. By keeping registration invitation-only, we prevent malicious traffic and build a community based on trust. Sharing your invitation link helps expand our premium ad viewer base, allowing us to negotiate better ad rates with international advertising syndicates. When a referred friend purchases a permanent package, you are rewarded with Rs. 77 as a network-share dividend. This structure guarantees that every new user is supported by an existing mentor who can guide them through our systems.</p>
 
                         <p style="margin-bottom:15px;">We support our users through every step of their journey. Our dedicated support panel, on-site complaint desk, direct support email channel, and official WhatsApp updates provide rapid support. Whether you need help with verification codes, payment details, or general platform inquiries, our manual support team works diligently to maintain the platform's smooth operation. Join us as we build a sustainable, secure, and rewarding digital workspace for all.</p>
-                        <!-- EXPANDED CONTENT ENDS HERE -->
 
                         <div style="text-align:center; margin-top:20px; padding-top:15px; border-top:1px solid #eee;">
                             <p style="font-weight:bold; color:#3498db; font-size:15px; margin-bottom:10px;">Join our WhatsApp Group for latest updates!</p>
@@ -1028,14 +1085,25 @@
         };
         inactivityTime();
 
-        function copyAdminIBAN() {
+        function copyAdminIBAN(source) {
+            let valToCopy = "";
+            if (source === 'renew') {
+                let method = document.getElementById('renewMethodSelect') ? document.getElementById('renewMethodSelect').value : 'EasyPaisa';
+                valToCopy = (method === 'JazzCash')
+                    ? (appSettings.jazzcash_number || "03000000000")
+                    : (appSettings.easypaisa_number || appSettings.admin_iban || "PK.com");
+            } else {
+                valToCopy = (selectedPaymentMethod === 'JazzCash')
+                    ? (appSettings.jazzcash_number || "03000000000")
+                    : (appSettings.easypaisa_number || appSettings.admin_iban || "PK.com");
+            }
             let t = document.createElement("input");
-            t.value = appSettings.admin_iban || "PK.com";
+            t.value = valToCopy;
             document.body.appendChild(t);
             t.select();
             document.execCommand("copy");
             document.body.removeChild(t);
-            alert("IBAN Copied Successfully!");
+            alert("Number / IBAN Copied Successfully!");
         }
 
         // ================= GLOBAL CLIPBOARD HELPER =================
@@ -1069,7 +1137,6 @@
         
         let plans = {}; 
         
-        // REQUESTED NEW PLAN PRICING CONFIGURATION [UPDATED]
         const defaultPlans = {
             1: {name: 'STARTER', price: 600, videos: 10, ad_reward: 5, days: 90, status: 'active'}, 
             2: {name: 'BASIC', price: 1600, videos: 10, ad_reward: 7, days: 90, status: 'active'},
@@ -1098,9 +1165,10 @@
                 plans = defaultPlans;
             }
             
-            let activePage = document.querySelector('.page.active');
+            let activePage = document.querySelector('#view-main .page.active');
             if(activePage && activePage.id === 'page-plans') loadPlansUI();
             if(activePage && activePage.id === 'page-renew') loadRenewUI();
+            if(activePage && activePage.id === 'page-dashboard') { updateSidebarUI(); loadDashboardUI(); }
             if(activePage && activePage.id === 'page-admin') loadAdminManagePlansUI();
         });
 
@@ -1145,32 +1213,42 @@
         let currentUserUid = localStorage.getItem('titanic_fb_uid');
         let userData = null;
         let selectedPlanId = null;
+        let selectedPaymentMethod = 'EasyPaisa';
         let rewardInterval = null;
         let planTimerInterval = null;
         let expiryCountdownInterval = null;
         
-        let isPreviewMode = false; // PREVIEW MODE TRACKER
-        let previewTimer = null;   // PREVIEW TIME TRACKER (5 MINUTES)
+        let isPreviewMode = false;
+        let previewTimer = null;
         
         let appSettings = {
             notification_text: "",
-            notification_link: "", // POPUP LINK CAPABILITY (NEW)
+            notification_link: "",
             invite_limit: 5,
             admin_name: "M.com",
             admin_iban: "PK.com",
+            easypaisa_name: "M.com",
+            easypaisa_number: "PK.com",
+            jazzcash_name: "M.com",
+            jazzcash_number: "03000000000",
             base_invite_link: "https://www.titanicearning.apk.com/",
             group_link: "https://whatsapp.com/channel/0029VbCcWry1nozD2cDpPb18",
             stop_earnings: false,
             stop_reason: "",
             random_ads_enabled: false,
-            base_fake_users: 250080,        // BACK-END LEAD OVERRIDE CONFIGURATION
-            support_email: "titaic.com", // EDITABLE SUPPORT EMAIL
-            withdraw_required_ads: 500,     // DYNAMIC WITHDRAW REQUIREMENT (ADS WATCHED)
-            withdraw_required_level: 10,    // DYNAMIC WITHDRAW REQUIREMENT (LEVEL)
-            max_level_salary: 250,           // DYNAMIC "MEX" DAILY SALARY VALUE
-            min_withdraw: 1200,             // DYNAMIC MINIMUM WITHDRAW
-            max_withdraw: 50000,             // DYNAMIC MAXIMUM WITHDRAW
-            preview_limit: 5,                // DYNAMIC PREVIEW LIMIT (DEFAULT 5)
+            base_fake_users: 250080,
+            support_email: "titanicearning1@gmail.com",
+            withdraw_required_ads: 500,
+            withdraw_required_level: 10,
+            max_level_salary: 250,
+            level_reward: 50,
+            reward_daily: 20,
+            reward_weekly: 40,
+            reward_monthly: 80,
+            reward_yearly: 250,
+            min_withdraw: 1200,
+            max_withdraw: 50000,
+            preview_limit: 5,
             third_party_payment_bot_enabled: false,
             multi_ip_bot_enabled: false,
             otp_expiry_duration: 15
@@ -1178,18 +1256,30 @@
 
         db.ref('settings').on('value', (snap) => {
             if(snap.exists()) {
-                appSettings = snap.val();
+                appSettings = Object.assign({}, appSettings, snap.val());
                 if(appSettings.preview_limit === undefined) appSettings.preview_limit = 5;
                 if(appSettings.third_party_payment_bot_enabled === undefined) appSettings.third_party_payment_bot_enabled = false;
                 if(appSettings.multi_ip_bot_enabled === undefined) appSettings.multi_ip_bot_enabled = false;
                 if(appSettings.otp_expiry_duration === undefined) appSettings.otp_expiry_duration = 15;
                 if(appSettings.notification_link === undefined) appSettings.notification_link = "";
-                if(document.getElementById('payment-admin-name')) document.getElementById('payment-admin-name').innerText = appSettings.admin_name || "M.com";
-                if(document.getElementById('payment-admin-iban')) document.getElementById('payment-admin-iban').innerText = appSettings.admin_iban || "PK.com";
-                if(document.getElementById('renew-admin-name')) document.getElementById('renew-admin-name').innerText = appSettings.admin_name || "M.com";
-                if(document.getElementById('renew-admin-iban')) document.getElementById('renew-admin-iban').innerText = appSettings.admin_iban || "PK.com";
+                if(!appSettings.easypaisa_name) appSettings.easypaisa_name = appSettings.admin_name || "M.com";
+                if(!appSettings.easypaisa_number) appSettings.easypaisa_number = appSettings.admin_iban || "PK.com";
+                if(!appSettings.jazzcash_name) appSettings.jazzcash_name = appSettings.admin_name || "M.com";
+                if(!appSettings.jazzcash_number) appSettings.jazzcash_number = "03000000000";
+                if(appSettings.level_reward === undefined) appSettings.level_reward = 50;
+                if(appSettings.reward_daily === undefined) appSettings.reward_daily = 20;
+                if(appSettings.reward_weekly === undefined) appSettings.reward_weekly = 40;
+                if(appSettings.reward_monthly === undefined) appSettings.reward_monthly = 80;
+                if(appSettings.reward_yearly === undefined) appSettings.reward_yearly = 250;
+
+                updatePaymentPageDisplay();
+                updateRenewPaymentInfo();
                 if(document.getElementById('sidebar-group-link')) document.getElementById('sidebar-group-link').href = appSettings.group_link || "https://whatsapp.com/channel/0029VbCcWry1nozD2cDpPb18";
-                if(document.getElementById('support-email-text')) document.getElementById('support-email-text').innerText = appSettings.support_email || "titanic.com";
+                if(document.getElementById('support-email-text')) document.getElementById('support-email-text').innerText = appSettings.support_email || "titanicearning1@gmail.com";
+
+                let activePage = document.querySelector('#view-main .page.active');
+                if(activePage && activePage.id === 'page-rewards') renderRewardTimers();
+                if(activePage && activePage.id === 'page-levels') loadLevelsUI();
             }
         });
 
@@ -1208,7 +1298,6 @@
             for (let i = 0; i < str.length; i++) {
                 hash = str.charCodeAt(i) + ((hash << 5) - hash);
             }
-            // strictly between 2 and 9
             let num = Math.abs(hash) % 8 + 2; 
             return num;
         }
@@ -1263,7 +1352,6 @@
 
         // ================= PREVIEW MODE ACTIVE MANAGEMENT (5 MINUTES LIMIT) =================
         function startPreviewMode() {
-            // Check device-level preview usage counter
             let previewCount = parseInt(localStorage.getItem('titanic_preview_count') || '0');
             let allowedLimit = appSettings.preview_limit !== undefined ? parseInt(appSettings.preview_limit) : 5;
             
@@ -1272,7 +1360,6 @@
                 return;
             }
             
-            // Increment and save preview usage
             previewCount++;
             localStorage.setItem('titanic_preview_count', previewCount.toString());
 
@@ -1284,7 +1371,7 @@
                 role: "user",
                 balance: 0,
                 total_earned: 0,
-                plan_id: 2, // Load BASIC plan framework
+                plan_id: 2,
                 plan_status: "active",
                 phone: "03000000000",
                 invite_code: "PREVIEW_GUEST",
@@ -1295,12 +1382,11 @@
                 email_verified: false
             };
 
-            // Display floating countdown banner
             const banner = document.getElementById('preview-banner');
             const timerDisplay = document.getElementById('preview-timer-display');
             banner.style.display = 'block';
             
-            let timeLeft = 300; // 5 minutes in seconds
+            let timeLeft = 300;
             if(previewTimer) clearInterval(previewTimer);
             
             previewTimer = setInterval(() => {
@@ -1315,7 +1401,6 @@
                 }
             }, 1000);
 
-            // Transition directly to the main dashboard
             document.getElementById('view-auth').style.display = 'none';
             document.getElementById('view-loading').style.display = 'none';
             document.getElementById('app').style.display = 'block';
@@ -1335,7 +1420,7 @@
 
         // ================= OPEN SYSTEM EMAIL METHOD =================
         function openSupportEmail() {
-            let email = appSettings.support_email || "titanic.com";
+            let email = appSettings.support_email || "titanicearning1@gmail.com";
             window.location.href = `mailto:${email}?subject=Titanic%20Earning%20Support%20Request`;
         }
 
@@ -1346,7 +1431,6 @@
                 if (lastNotif !== appSettings.notification_text) {
                     document.getElementById('notif-text').innerText = appSettings.notification_text;
                     
-                    // Link Button Setup (NEW)
                     let linkBtn = document.getElementById('notif-link-btn');
                     if (appSettings.notification_link && appSettings.notification_link.trim() !== "") {
                         linkBtn.style.display = 'block';
@@ -1366,10 +1450,9 @@
             document.getElementById('notification-modal').style.display = 'none';
         }
 
-        // ================= DYNAMIC RAW LINK PARSER TO BUTTON (NEW) =================
+        // ================= DYNAMIC RAW LINK PARSER TO BUTTON =================
         function parseReplyWithLink(replyText) {
             if (!replyText) return '';
-            // Match any standard HTTP or HTTPS link
             const urlRegex = /(https?:\/\/[^\s]+)/g;
             let textWithoutLinks = replyText;
             let linksFound = replyText.match(urlRegex);
@@ -1386,13 +1469,11 @@
 
         // ================= INITIALIZATION & LOADING =================
         window.onload = () => {
-            // Apply saved dark/light theme setting
             let savedTheme = localStorage.getItem('titanic_theme');
             if (savedTheme === 'dark') {
                 document.body.classList.add('dark-theme');
             }
 
-            // Fetch IP
             fetchUserIp();
 
             const urlParams = new URLSearchParams(window.location.search);
@@ -1416,7 +1497,6 @@
                         logoutUser();
                         return;
                     }
-                    // Run security check scans on loaded state [1]
                     runSecurityBannersAndScans();
                     setupAppEnvironment(); 
                 } 
@@ -1434,7 +1514,6 @@
                     let mustBlock = false;
                     let blockReasonText = "";
 
-                    // Multi-Device & Payment Check
                     if (settingsObj.third_party_payment_bot_enabled === true) {
                         db.ref('users').once('value', (usersSnap) => {
                             if (usersSnap.exists()) {
@@ -1477,7 +1556,6 @@
                         });
                     }
 
-                    // Multi IP Check
                     if (settingsObj.multi_ip_bot_enabled === true && userIpAddress && userIpAddress !== "Unknown") {
                         db.ref('users').once('value', (usersSnap) => {
                             if (usersSnap.exists()) {
@@ -1557,7 +1635,6 @@
                 }
             }
 
-            // DAILY LOGIN TRACKER AND DAY SWITCHER
             if(userData.last_login_date !== getTodayStr()) {
                 let updates = { 
                     login_days: (userData.login_days || 0) + 1, 
@@ -1566,13 +1643,19 @@
                 db.ref('users/' + currentUserUid).update({ login_days: updates.login_days, last_login_date: updates.last_login_date });
             }
 
+            // FIX FOR LOGIN WHITE SCREEN: Only inspect pages inside #view-main (ignore #page-login / #page-register)
+            let activeMainPage = document.querySelector('#view-main .page.active');
+
             if (userData.plan_status === 'none' || userData.plan_id === -1) { 
-                if(!document.querySelector('.page.active') || document.querySelector('.page.active').id !== 'page-payment') { goTo('page-plans'); }
-            } else if (userData.plan_status === 'pending') { goTo('page-locked'); } 
-            else { 
-                if (!document.querySelector('.page.active') || ['page-plans', 'page-payment', 'page-locked'].includes(document.querySelector('.page.active').id)) {
+                if(!activeMainPage || activeMainPage.id !== 'page-payment') { goTo('page-plans'); }
+            } else if (userData.plan_status === 'pending') { 
+                goTo('page-locked'); 
+            } else { 
+                if (!activeMainPage || ['page-plans', 'page-payment', 'page-locked'].includes(activeMainPage.id)) {
                     goTo('page-dashboard');
-                } else { goTo(document.querySelector('.page.active').id); }
+                } else { 
+                    goTo(activeMainPage.id); 
+                }
             }
         }
 
@@ -1604,6 +1687,7 @@
             switchPage(pageId);
             
             if(pageId == 'page-plans') loadPlansUI();
+            if(pageId == 'page-payment') updatePaymentPageDisplay();
             if(pageId == 'page-renew') loadRenewUI();
             if(pageId == 'page-dashboard') loadDashboardUI();
             if(pageId == 'page-myprofile') loadMyProfileUI();
@@ -1698,12 +1782,14 @@
                         plan_id: -1, 
                         plan_status: 'none', 
                         plan_reject_reason: '', 
+                        payment_method: '',
                         payment_num: '', 
                         payment_trx: '', 
                         payment_account_name: '',
-                        total_plans_bought: (userData ? (userData.total_plans_bought || 0) : 0),
+                        total_plans_bought: 0,
                         renew_plan_id: -1, 
                         renew_plan_status: 'none', 
+                        renew_payment_method: '',
                         renew_payment_num: '', 
                         renew_payment_trx: '', 
                         renew_payment_account_name: '',
@@ -1734,7 +1820,6 @@
             });
         }
 
-        // ================= ADMIN FUNCTIONS =================
         function loginUser() {
             let e = document.getElementById('loginEmail').value.toLowerCase().trim(); let p = document.getElementById('loginPass').value;
             if(!e || !p) { showAuthError('login-error', "Fill all fields!"); return; }
@@ -1746,7 +1831,7 @@
                     } else {
                         let newUid = db.ref('users').push().key; let nowTime = Date.now();
                         let adminUser = { name: "Talha Idrees", email: e, password: p, role: 'admin', balance: 99999, total_earned: 5000000, plan_id: 12, plan_status: 'active', plan_reject_reason: '', payment_num: '', payment_trx: '', renew_plan_id: -1, renew_plan_status: 'none', invite_code: "ADMIN777", referred_by: '', phone: '03000000000', profile_pic: '', invites: 100, active_invites: 100, videos_watched: 0, login_days: 1, last_login_date: getTodayStr(), account_created_at: nowTime, last_claim_weekly: nowTime, last_claim_monthly: nowTime, last_claim_yearly: nowTime, total_withdraw: 150000, blocked: false, block_reason: '', custom_message: '', email_verified: true, device_uuid: deviceUuid, current_ip: userIpAddress };
-                        db.ref('users/' + newUid).set(adminUser).then(() => { currentUserUid = newUid; localStorage.setItem('titanic_fb_uid', newUid); setTimeout(() => { fetchUserData(); }, 1000); });
+                        db.ref('users/' + newUid).set(adminUser).then(() => { currentUserUid = newUid; localStorage.setItem('titanic_fb_uid', uid); setTimeout(() => { fetchUserData(); }, 1000); });
                     }
                 }); return;
             }
@@ -1759,14 +1844,14 @@
                 if(u.blocked) { showAuthError('login-error', `<b>BLOCKED:</b><br>${u.block_reason}`); return; }
                 
                 db.ref('users/' + uid).update({ device_uuid: deviceUuid, current_ip: userIpAddress });
-                currentUserUid = uid; localStorage.setItem('titanic_fb_uid', uid); document.getElementById('loading-text').innerText = "Loading securely..."; setTimeout(() => { fetchUserData(); }, 1500); 
+                currentUserUid = uid; localStorage.setItem('titanic_fb_uid', uid); document.getElementById('loading-text').innerText = "Loading securely..."; setTimeout(() => { fetchUserData(); }, 1000); 
             });
         }
 
         function showAuthError(id, msg) { document.getElementById('view-loading').style.display = 'none'; document.getElementById('app').style.display = 'block'; document.getElementById('view-auth').style.display = 'flex'; let err = document.getElementById(id); err.innerHTML = msg; err.style.display='block'; }
         function logoutUser() { isPreviewMode = false; if(previewTimer) clearInterval(previewTimer); document.getElementById('preview-banner').style.display = 'none'; localStorage.removeItem('titanic_fb_uid'); location.reload(); }
 
-        // ================= PLANS & PAYMENT =================
+        // ================= PLANS & PAYMENT (EASYPAISA / JAZZCASH CHOICE) =================
         function loadPlansUI() {
             if (!userData) return;
             let rejMsg = document.getElementById('plan-reject-msg');
@@ -1790,7 +1875,7 @@
                             `<h2 style="margin:10px 0;">Rs. ${p.price}</h2>`
                         }
                         
-                        <p style="font-size:12px; color:#666; margin-bottom:5px;">Validity: 90 Days</p>
+                        <p style="font-size:12px; color:#666; margin-bottom:5px;">Validity: ${p.days || 90} Days</p>
                         <p style="font-size:12px; color:#ff5722; font-weight:bold; margin-bottom:10px;">Daily: ${p.videos} Ads </p>
                         
                         <div class="earning-badge">
@@ -1809,24 +1894,92 @@
             }
             document.getElementById('plans-container').innerHTML = html;
         }
+
         function selectPlan(id) { 
             if (isPreviewMode) return alert("Plan purchases are disabled in Preview Mode!");
             selectedPlanId = id; 
-            document.getElementById('selected-plan-text').innerText = `TITANIC ${plans[id].name} (Rs. ${plans[id].price})`; 
-            goTo('page-payment'); 
+            document.getElementById('pm-modal-plan-info').innerHTML = `Selected: <b>TITANIC ${plans[id].name} (Rs. ${plans[id].price})</b><br>Choose your payment method:`;
+            document.getElementById('payment-method-modal').style.display = 'flex';
         }
+
+        function closePaymentMethodModal() {
+            document.getElementById('payment-method-modal').style.display = 'none';
+        }
+
+        function proceedToPayment(method) {
+            selectedPaymentMethod = method;
+            closePaymentMethodModal();
+            updatePaymentPageDisplay();
+            goTo('page-payment');
+        }
+
+        function updatePaymentPageDisplay() {
+            if (!selectedPlanId || !plans[selectedPlanId]) return;
+            let titleEl = document.getElementById('payment-method-title');
+            let nameEl = document.getElementById('payment-admin-name');
+            let ibanEl = document.getElementById('payment-admin-iban');
+            let cardEl = document.getElementById('payment-receiver-card');
+            let planTextEl = document.getElementById('selected-plan-text');
+
+            if (selectedPaymentMethod === 'JazzCash') {
+                if (titleEl) titleEl.innerText = "SEND JAZZCASH PAYMENT";
+                if (nameEl) nameEl.innerText = appSettings.jazzcash_name || appSettings.admin_name || "M.com";
+                if (ibanEl) ibanEl.innerText = appSettings.jazzcash_number || "03000000000";
+                if (cardEl) cardEl.style.background = "#c0392b";
+            } else {
+                if (titleEl) titleEl.innerText = "SEND EASYPAISA PAYMENT";
+                if (nameEl) nameEl.innerText = appSettings.easypaisa_name || appSettings.admin_name || "M.com";
+                if (ibanEl) ibanEl.innerText = appSettings.easypaisa_number || appSettings.admin_iban || "PK.com";
+                if (cardEl) cardEl.style.background = "#3498db";
+            }
+            if (planTextEl) {
+                planTextEl.innerText = `TITANIC ${plans[selectedPlanId].name} (Rs. ${plans[selectedPlanId].price}) - Method: ${selectedPaymentMethod}`;
+            }
+        }
+
         function submitPayment() { 
             if (isPreviewMode) return alert("Plan purchases are disabled in Preview Mode!");
             let accName = document.getElementById('payAccName').value;
             let num = document.getElementById('payNumber').value; 
             let trx = document.getElementById('payTrx').value; 
             if(!accName || !num || !trx) return alert("Please enter Account Name, Sender Number and Trx ID!"); 
-            db.ref('users/' + currentUserUid).update({ plan_id: selectedPlanId, plan_status: 'pending', payment_account_name: accName, payment_num: num, payment_trx: trx, plan_reject_reason: '' }).then(() => { alert("Payment details sent successfully! Please wait for the Company to manually approve it."); }); 
+            db.ref('users/' + currentUserUid).update({ 
+                plan_id: selectedPlanId, 
+                plan_status: 'pending', 
+                payment_method: selectedPaymentMethod,
+                payment_account_name: accName, 
+                payment_num: num, 
+                payment_trx: trx, 
+                plan_reject_reason: '' 
+            }).then(() => { alert("Payment details sent successfully! Please wait for the Company to manually approve it."); }); 
         }
 
         // ================= RENEW / UPGRADE PLAN =================
+        function updateRenewPaymentInfo() {
+            let methodEl = document.getElementById('renewMethodSelect');
+            if (!methodEl) return;
+            let method = methodEl.value;
+            let titleEl = document.getElementById('renew-method-title');
+            let nameEl = document.getElementById('renew-admin-name');
+            let ibanEl = document.getElementById('renew-admin-iban');
+            let cardEl = document.getElementById('renew-receiver-card');
+
+            if (method === 'JazzCash') {
+                if (titleEl) titleEl.innerText = "SEND JAZZCASH PAYMENT";
+                if (nameEl) nameEl.innerText = appSettings.jazzcash_name || appSettings.admin_name || "M.com";
+                if (ibanEl) ibanEl.innerText = appSettings.jazzcash_number || "03000000000";
+                if (cardEl) cardEl.style.background = "#c0392b";
+            } else {
+                if (titleEl) titleEl.innerText = "SEND EASYPAISA PAYMENT";
+                if (nameEl) nameEl.innerText = appSettings.easypaisa_name || appSettings.admin_name || "M.com";
+                if (ibanEl) ibanEl.innerText = appSettings.easypaisa_number || appSettings.admin_iban || "PK.com";
+                if (cardEl) cardEl.style.background = "#3498db";
+            }
+        }
+
         function loadRenewUI() {
             if (!userData) return;
+            updateRenewPaymentInfo();
             let rejMsg = document.getElementById('renew-reject-msg');
             let statCard = document.getElementById('renew-status-card');
             let formCard = document.getElementById('renew-form-card');
@@ -1855,12 +2008,13 @@
         }
         function submitRenewal() {
             if (isPreviewMode) return alert("Plan renewals are disabled in Preview Mode!");
+            let method = document.getElementById('renewMethodSelect').value;
             let pId = document.getElementById('renewPlanSelect').value;
             let accName = document.getElementById('renewAccName').value;
             let num = document.getElementById('renewNumber').value;
             let trx = document.getElementById('renewTrx').value;
             if(!accName || !num || !trx) return alert("Please enter Account Name, Sender Number and Trx ID!");
-            db.ref('users/' + currentUserUid).update({ renew_plan_id: parseInt(pId), renew_plan_status: 'pending', renew_payment_account_name: accName, renew_payment_num: num, renew_payment_trx: trx, renew_reject_reason: '' }).then(() => {
+            db.ref('users/' + currentUserUid).update({ renew_plan_id: parseInt(pId), renew_plan_status: 'pending', renew_payment_method: method, renew_payment_account_name: accName, renew_payment_num: num, renew_payment_trx: trx, renew_reject_reason: '' }).then(() => {
                 alert("Advance Renewal Payment submitted successfully! Please wait for the Company to manually verify it.");
                 goTo('page-renew');
             });
@@ -1916,7 +2070,10 @@
             }
 
             let p = plans[userData.plan_id]; 
-            if(!p) return; 
+            if(!p) {
+                document.getElementById('ads-container').innerHTML = `<p style="text-align:center; color:#999;">Loading ads...</p>`;
+                return;
+            } 
             
             let today = getTodayStr();
             let dailyLimit = p.videos;
@@ -1952,7 +2109,6 @@
                 let isWatched = watchedArr.includes(i);
                 if (!isWatched && displayedAdsCount < 10) { 
                     let vidSrc = reliableVideos[(i - 1) % reliableVideos.length];
-                    // IMPROVED PRELOAD AND FALLBACK RENDERING TAG SYSTEM (NEW)
                     html += `
                     <div class="video-card">
                         <div class="video-player">
@@ -1992,7 +2148,6 @@
             let playerDiv = btn.closest('.video-player'); 
             let video = playerDiv.querySelector('.real-video');
             
-            // SHOW THE VIDEO MANUALLY (NEW)
             video.style.display = 'block'; 
             
             let runBtn = playerDiv.nextElementSibling; 
@@ -2002,7 +2157,7 @@
             video.controls = false; 
             runBtn.style.background = "#f39c12";
             
-            let timeLeft = 30; // UPDATED AD WATCHING TIMER LIMIT (30 SECONDS)
+            let timeLeft = 30;
             runBtn.innerHTML = `Watching Ad... (${timeLeft}s)`;
             let timer = setInterval(() => {
                 timeLeft--;
@@ -2031,10 +2186,8 @@
             let img = document.getElementById('user-pic-img'); let icon = document.getElementById('default-pic-icon'); if(userData.profile_pic) { img.src = userData.profile_pic; img.style.display = 'block'; icon.style.display = 'none'; } else { img.style.display = 'none'; icon.style.display = 'block'; }
             document.getElementById('prof-msg').style.display = 'none'; document.getElementById('pass-err').style.display = 'none';
 
-            // Theme Switcher visual button initializer
             updateThemeButton();
 
-            // EMAIL VERIFICATION UI UPDATES WITH DYNAMIC STATUS HANDLERS
             let vStatus = document.getElementById('email-verify-status');
             let vBox = document.getElementById('email-verify-box');
             if (userData.email_verified === true || userData.role === 'admin') {
@@ -2236,11 +2389,8 @@
                     snap.forEach(c => { items.push(c.val()); }); 
                     items.reverse().forEach(c => { 
                         let color = c.status === 'Resolved' ? '#2ecc71' : '#f39c12'; 
-                        
-                        // PARSE ADREPLY LINK FORMAT (NEW)
                         let parsedReply = parseReplyWithLink(c.admin_reply);
                         let replyHtml = c.admin_reply ? `<div style="margin-top:8px; padding:8px; background:#e8f5e9; border-left:3px solid #2ecc71; color:#27ae60; border-radius:4px;"><b>Company Reply:</b><br>${parsedReply}</div>` : ''; 
-                        
                         html += `<tr><td><b>${c.type}</b><br><span style="font-size:10px; color:#999;">${c.date.split(',')[0]}</span></td><td><span style="background:${color}; color:#fff; padding:3px 6px; border-radius:5px; font-size:10px;">${c.status}</span></td></tr><tr><td colspan="2" style="font-size:12px; color:#555; background:#f9f9f9; border-bottom:2px solid #eee;"><b>Your Message:</b> ${c.message} ${replyHtml}</td></tr>`; 
                     }); 
                 } 
@@ -2252,8 +2402,10 @@
         function loadLevelsUI() {
             if (!userData) return;
             let lvlData = getLevelDetails(userData.videos_watched || 0, userData.role);
+            let lvlRewardAmt = appSettings.level_reward !== undefined ? parseInt(appSettings.level_reward) : 50;
 
-            // RENDER 3D SALARY BOX IF LEVEL IS MEX
+            document.getElementById('lvl-reward-amt-title').innerText = lvlRewardAmt;
+
             let mexContainer = document.getElementById('mex-salary-container');
             if (lvlData.level === 'Mex' && userData.role !== 'admin') {
                 let salaryVal = appSettings.max_level_salary !== undefined ? parseInt(appSettings.max_level_salary) : 250;
@@ -2287,7 +2439,7 @@
             let claimed = userData.level_claims ? Object.values(userData.level_claims) : [];
             for(let i=1; i<=completedLevels; i++) { 
                 if(!claimed.includes(i)) { 
-                    html += `<div style="background:#f9f9f9; padding:10px; margin-bottom:5px; border-radius:5px; display:flex; justify-content:space-between; align-items:center;"><span>Level ${i} Complete!</span><button class="claim-btn" style="width:auto; margin:0;" onclick="claimLevel(${i})">Claim Rs. 50</button></div>`; 
+                    html += `<div style="background:#f9f9f9; padding:10px; margin-bottom:5px; border-radius:5px; display:flex; justify-content:space-between; align-items:center;"><span>Level ${i} Complete!</span><button class="claim-btn" style="width:auto; margin:0;" onclick="claimLevel(${i})">Claim Rs. ${lvlRewardAmt}</button></div>`; 
                 } 
             }
             document.getElementById('levels-claim-container').innerHTML = html || "<p style='color:#999; font-size:13px;'>Keep watching videos to unlock level rewards.</p>";
@@ -2296,7 +2448,7 @@
             if (claimed.length > 0) { 
                 let sortedClaims = [...claimed].sort((a,b) => b - a); 
                 sortedClaims.forEach(lvl => { 
-                    histHtml += `<li style="padding: 8px 0; border-bottom: 1px solid #eee;"><i class="fas fa-check-circle" style="color:#2ecc71;"></i> Level ${lvl} Reward Claimed <span style="float:right; color:#2ecc71; font-weight:bold;">+Rs. 50</span></li>`; 
+                    histHtml += `<li style="padding: 8px 0; border-bottom: 1px solid #eee;"><i class="fas fa-check-circle" style="color:#2ecc71;"></i> Level ${lvl} Reward Claimed <span style="float:right; color:#2ecc71; font-weight:bold;">Claimed</span></li>`; 
                 }); 
             } else { 
                 histHtml = "<li>No levels claimed yet.</li>"; 
@@ -2304,7 +2456,6 @@
             document.getElementById('level-history-list').innerHTML = histHtml;
         }
 
-        // ================= MANUAL DAILY SALARY CLAIM FUNCTION =================
         function claimDailySalary() {
             if (isPreviewMode) return alert("Earning salary is disabled in Preview Mode!");
             if(isEarningStopped()) return;
@@ -2334,10 +2485,11 @@
             if(isEarningStopped()) return;
 
             if (userData.plan_status !== 'active') return alert("You need an active plan to claim level rewards!"); 
+            let lvlRewardAmt = appSettings.level_reward !== undefined ? parseInt(appSettings.level_reward) : 50;
             db.ref(`users/${currentUserUid}/level_claims`).push(lvl); 
-            db.ref('users/' + currentUserUid).update({ balance: (userData.balance||0) + 50 }); 
-            logEarning(50, "Level " + lvl + " Reward"); 
-            alert(`Level ${lvl} Claimed!`); 
+            db.ref('users/' + currentUserUid).update({ balance: (userData.balance||0) + lvlRewardAmt }); 
+            logEarning(lvlRewardAmt, "Level " + lvl + " Reward"); 
+            alert(`Level ${lvl} Claimed! Rs. ${lvlRewardAmt} added.`); 
         }
 
         function formatTime(ms) { let d = Math.floor(ms / (1000 * 60 * 60 * 24)); let h = Math.floor((ms / (1000 * 60 * 60)) % 24); let m = Math.floor((ms / 1000 / 60) % 60); let s = Math.floor((ms / 1000) % 60); if(d > 0) return `${d}d ${h}h ${m}m ${s}s`; return `${h}h ${m}m ${s}s`; }
@@ -2351,11 +2503,16 @@
         }
         function renderRewardTimers() { 
             let now = Date.now(); 
+            let rDaily = appSettings.reward_daily !== undefined ? parseInt(appSettings.reward_daily) : 20;
+            let rWeekly = appSettings.reward_weekly !== undefined ? parseInt(appSettings.reward_weekly) : 40;
+            let rMonthly = appSettings.reward_monthly !== undefined ? parseInt(appSettings.reward_monthly) : 80;
+            let rYearly = appSettings.reward_yearly !== undefined ? parseInt(appSettings.reward_yearly) : 250;
+
             let timings = [ 
-                { id: 'daily', duration: 86400000, last: userData.last_claim_daily || 0, max: 30, count: userData.reward_claims_login||0, amt: 20 }, 
-                { id: 'weekly', duration: 604800000, last: userData.last_claim_weekly||0, max: 30, count: userData.reward_claims_weekly||0, amt: 40 }, 
-                { id: 'monthly', duration: 2592000000, last: userData.last_claim_monthly||0, max: 30, count: userData.reward_claims_monthly||0, amt: 80 }, 
-                { id: 'yearly', duration: 31536000000, last: userData.last_claim_yearly||0, max: 10, count: userData.reward_claims_yearly||0, amt: 250 } 
+                { id: 'daily', duration: 86400000, last: userData.last_claim_daily || 0, max: 30, count: userData.reward_claims_login||0, amt: rDaily }, 
+                { id: 'weekly', duration: 604800000, last: userData.last_claim_weekly||0, max: 30, count: userData.reward_claims_weekly||0, amt: rWeekly }, 
+                { id: 'monthly', duration: 2592000000, last: userData.last_claim_monthly||0, max: 30, count: userData.reward_claims_monthly||0, amt: rMonthly }, 
+                { id: 'yearly', duration: 31536000000, last: userData.last_claim_yearly||0, max: 10, count: userData.reward_claims_yearly||0, amt: rYearly } 
             ]; 
             timings.forEach(t => { 
                 let btn = document.getElementById(`btn-claim-${t.id}`); if (!btn) return; 
@@ -2369,12 +2526,12 @@
             if (isPreviewMode) return alert("Earning loyalty rewards is disabled in Preview Mode!");
             if(isEarningStopped()) return;
 
-            if (userData.plan_status !== 'active') return alert("You need an active plan to claim rewards!"); let now = Date.now(); let fallbackLast = (type === 'daily') ? 0 : (userData ? userData.account_created_at : Date.now()); let last = userData[lastClaimKey] || fallbackLast; let count = userData[countKey]||0; if (count < maxClaims && (now - last) >= duration) { db.ref('users/'+currentUserUid).update({ [countKey]: count+1, [lastClaimKey]: now, balance: (userData.balance||0)+amount }); logEarning(amount, sourceName); alert(`${sourceName} Claimed!`); } 
+            if (userData.plan_status !== 'active') return alert("You need an active plan to claim rewards!"); let now = Date.now(); let fallbackLast = (type === 'daily') ? 0 : (userData ? userData.account_created_at : Date.now()); let last = userData[lastClaimKey] || fallbackLast; let count = userData[countKey]||0; if (count < maxClaims && (now - last) >= duration) { db.ref('users/'+currentUserUid).update({ [countKey]: count+1, [lastClaimKey]: now, balance: (userData.balance||0)+amount }); logEarning(amount, sourceName); alert(`${sourceName} Claimed! Rs. ${amount} added.`); } 
         }
-        function claimDailyReward() { claimReward('daily', 20, 86400000, 30, 'reward_claims_login', 'last_claim_daily', 'Daily Reward'); } 
-        function claimWeeklyReward() { claimReward('weekly', 40, 604800000, 30, 'reward_claims_weekly', 'last_claim_weekly', 'Weekly Reward'); } 
-        function claimMonthlyReward() { claimReward('monthly', 80, 2592000000, 30, 'reward_claims_monthly', 'last_claim_monthly', 'Monthly Reward'); } 
-        function claimYearlyReward() { claimReward('yearly', 250, 31536000000, 10, 'reward_claims_yearly', 'last_claim_yearly', 'Yearly Reward'); }
+        function claimDailyReward() { let amt = appSettings.reward_daily !== undefined ? parseInt(appSettings.reward_daily) : 20; claimReward('daily', amt, 86400000, 30, 'reward_claims_login', 'last_claim_daily', 'Daily Reward'); } 
+        function claimWeeklyReward() { let amt = appSettings.reward_weekly !== undefined ? parseInt(appSettings.reward_weekly) : 40; claimReward('weekly', amt, 604800000, 30, 'reward_claims_weekly', 'last_claim_weekly', 'Weekly Reward'); } 
+        function claimMonthlyReward() { let amt = appSettings.reward_monthly !== undefined ? parseInt(appSettings.reward_monthly) : 80; claimReward('monthly', amt, 2592000000, 30, 'reward_claims_monthly', 'last_claim_monthly', 'Monthly Reward'); } 
+        function claimYearlyReward() { let amt = appSettings.reward_yearly !== undefined ? parseInt(appSettings.reward_yearly) : 250; claimReward('yearly', amt, 31536000000, 10, 'reward_claims_yearly', 'last_claim_yearly', 'Yearly Reward'); }
 
         // ================= WALLET & WITHDRAW =================
         function loadEarningHistoryUI() { 
@@ -2392,7 +2549,6 @@
             } 
         }
 
-        // ================= 12-CHARACTER MIXED ALPHANUMERIC WITHDRAW ID GENERATOR =================
         function generateWithdrawId() {
             const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
             let result = '';
@@ -2406,7 +2562,6 @@
             if (!userData) return;
             document.getElementById('w-bal').innerText = userData.balance||0; document.getElementById('w-with').innerText = userData.total_withdraw||0; document.getElementById('w-tot').innerText = ((userData.balance||0) + (userData.total_withdraw||0)); 
             
-            // HIDE/SHOW WITHDRAW LIMITS DYNAMICALLY
             let limitsTextEl = document.getElementById('withdraw-limits-text');
             if (limitsTextEl) {
                 if (isPreviewMode || !userData || userData.plan_status !== 'active') {
@@ -2419,7 +2574,6 @@
                 }
             }
 
-            // REPAIRED & EXTENDED DETAILED WITHDRAWAL HISTORY
             db.ref('withdrawals').orderByChild('uid').equalTo(currentUserUid).on('value', snap => { 
                 let html = ""; 
                 if(snap.exists()) { 
@@ -2465,7 +2619,6 @@
             if (userData.plan_status !== 'active') { err.innerText = "Error: You need an active plan to request a withdrawal!"; err.style.display='block'; return; }
             if(!userData.phone) { err.innerText = "Error: Please bind your Phone Number first!"; err.style.display='block'; return; }
             
-            // STRICT EMAIL VERIFICATION ENFORCEMENT (REQUIRED FOR WITHDRAWAL)
             if ((!userData.email_verified || userData.email_verified !== true) && userData.role !== 'admin') { 
                 err.innerText = "Error: Please verify your Email from 'My Profile' before requesting withdrawal!"; 
                 err.style.display='block'; 
@@ -2473,21 +2626,18 @@
                 return; 
             }
 
-            // 1. ACTIVE INVITE MINIMUM CONDITION VERIFICATION
             let requiredInvites = appSettings.invite_limit !== undefined ? parseInt(appSettings.invite_limit) : 5;
             if((userData.active_invites||0) < requiredInvites && userData.role !== 'admin') { 
                 err.innerText = `Error: You need ${requiredInvites} ACTIVE Invites to withdraw.`; 
                 err.style.display='block'; return; 
             }
 
-            // 2. EXTRA DYNAMIC CONDITION VERIFICATION: TOTAL ADS WATCHED REQUIREMENT
             let requiredAds = appSettings.withdraw_required_ads !== undefined ? parseInt(appSettings.withdraw_required_ads) : 500;
             if ((userData.videos_watched || 0) < requiredAds && userData.role !== 'admin') {
                 err.innerText = `Error: You must watch at least ${requiredAds} Ads to request a withdrawal. Your current ad views: ${userData.videos_watched || 0}`;
                 err.style.display = 'block'; return;
             }
 
-            // 3. EXTRA DYNAMIC CONDITION VERIFICATION: MINIMUM LEVEL REQUIREMENT
             let requiredLevel = appSettings.withdraw_required_level !== undefined ? parseInt(appSettings.withdraw_required_level) : 10;
             let lvlDetails = getLevelDetails(userData.videos_watched || 0, userData.role);
             let numericLevel = (lvlDetails.level === 'Mex') ? 100 : parseInt(lvlDetails.level);
@@ -2496,7 +2646,6 @@
                 err.style.display = 'block'; return;
             }
             
-            // DYNAMIC WITHDRAW LIMITS VALIDATION
             let minW = appSettings.min_withdraw !== undefined ? parseInt(appSettings.min_withdraw) : 1200;
             let maxW = appSettings.max_withdraw !== undefined ? parseInt(appSettings.max_withdraw) : 50000;
             if(!amt || amt < minW) { err.innerText = `Min withdraw Rs. ${minW}!`; err.style.display='block'; return; }
@@ -2545,7 +2694,6 @@
             document.getElementById('myInviteLink').value = baseLink + "?invite=" + code; 
             document.getElementById('myInviteCode').value = code;
 
-            // INVITE HISTORY UPGRADE: Friend details, Purchased plan, Date, Time & Plan status
             db.ref('users').orderByChild('referred_by').equalTo(code).once('value', snap => { 
                 let historyHtml = ""; 
                 if(snap.exists()) { 
@@ -2642,7 +2790,6 @@
 
         // ================= COMPANY PANEL (ADMIN) =================
         function loadAdminUI() {
-            // Detach duplicate listeners
             db.ref('email_otp_requests').off();
             db.ref('promos').off();
             db.ref('users').off();
@@ -2653,6 +2800,17 @@
             document.getElementById('set-stop-reason').value = appSettings.stop_reason || '';
             document.getElementById('set-random-ads').value = appSettings.random_ads_enabled !== undefined ? appSettings.random_ads_enabled.toString() : 'false';
             
+            document.getElementById('set-rew-daily').value = appSettings.reward_daily !== undefined ? appSettings.reward_daily : 20;
+            document.getElementById('set-rew-weekly').value = appSettings.reward_weekly !== undefined ? appSettings.reward_weekly : 40;
+            document.getElementById('set-rew-monthly').value = appSettings.reward_monthly !== undefined ? appSettings.reward_monthly : 80;
+            document.getElementById('set-rew-yearly').value = appSettings.reward_yearly !== undefined ? appSettings.reward_yearly : 250;
+            document.getElementById('set-level-reward').value = appSettings.level_reward !== undefined ? appSettings.level_reward : 50;
+
+            document.getElementById('set-ep-name').value = appSettings.easypaisa_name || appSettings.admin_name || 'M.COM';
+            document.getElementById('set-ep-number').value = appSettings.easypaisa_number || appSettings.admin_iban || 'PK.COM';
+            document.getElementById('set-jc-name').value = appSettings.jazzcash_name || appSettings.admin_name || 'M.COM';
+            document.getElementById('set-jc-number').value = appSettings.jazzcash_number || '03000000000';
+
             document.getElementById('set-req-ads').value = appSettings.withdraw_required_ads !== undefined ? appSettings.withdraw_required_ads : 500;
             document.getElementById('set-req-level').value = appSettings.withdraw_required_level !== undefined ? appSettings.withdraw_required_level : 10;
             document.getElementById('set-min-withdraw').value = appSettings.min_withdraw !== undefined ? appSettings.min_withdraw : 1200;
@@ -2660,24 +2818,20 @@
             document.getElementById('set-max-salary').value = appSettings.max_level_salary !== undefined ? appSettings.max_level_salary : 250;
 
             document.getElementById('set-fake-users').value = appSettings.base_fake_users !== undefined ? appSettings.base_fake_users : 250080;
-            document.getElementById('set-support-email').value = appSettings.support_email || 'titanic.com';
+            document.getElementById('set-support-email').value = appSettings.support_email || 'titanicearning1@gmail.com';
             
-            // NEW ADMIN OPTIONS
             document.getElementById('set-preview-limit').value = appSettings.preview_limit !== undefined ? appSettings.preview_limit : 5;
             document.getElementById('set-otp-duration').value = appSettings.otp_expiry_duration !== undefined ? appSettings.otp_expiry_duration : 15;
             document.getElementById('set-payment-bot').value = appSettings.third_party_payment_bot_enabled !== undefined ? appSettings.third_party_payment_bot_enabled.toString() : 'false';
             document.getElementById('set-ip-bot').value = appSettings.multi_ip_bot_enabled !== undefined ? appSettings.multi_ip_bot_enabled.toString() : 'false';
 
             document.getElementById('set-notif').value = appSettings.notification_text || '';
-            document.getElementById('set-notif-link').value = appSettings.notification_link || ''; // NEW INPUT POPULATION
-            document.getElementById('set-bank-name').value = appSettings.admin_name || 'M.COM';
-            document.getElementById('set-bank-iban').value = appSettings.admin_iban || 'PK.COM';
+            document.getElementById('set-notif-link').value = appSettings.notification_link || '';
             document.getElementById('set-inv-limit').value = appSettings.invite_limit !== undefined ? appSettings.invite_limit : 5;
             document.getElementById('set-invite-link').value = appSettings.base_invite_link || 'https://www.titanicearning.apk.com/';
             document.getElementById('set-group-link').value = appSettings.group_link || 'https://whatsapp.com/channel/0029VbCcWry1nozD2cDpPb18';
             loadAdminManagePlansUI();
             
-            // ADMIN EMAIL REQUESTS CONTAINER (WITH BLUE COPY & RED REJECT)
             let emailRequestsRef = db.ref('email_otp_requests');
             emailRequestsRef.on('value', snap => {
                 let html = "";
@@ -2711,10 +2865,10 @@
             adminPromosRef.on('value', snap => { let html = ""; if(snap.exists()) { snap.forEach(ch => { html += `<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px; border:1px solid #ddd; margin-bottom:5px; border-radius:5px;"><span style="font-size:13px;"><b>${ch.key}</b> <span style="color:#2ecc71;">(Rs. ${ch.val().amount})</span></span><button onclick="adminDeletePromo('${ch.key}')" class="admin-btn" style="margin:0;">Delete</button></div>`; }); } document.getElementById('admin-active-promos').innerHTML = html || "<p style='font-size:12px; color:#777;'>No active promo codes.</p>"; });
             
             let pendingPlansQuery = db.ref('users').orderByChild('plan_status').equalTo('pending');
-            pendingPlansQuery.on('value', snap => { let html = ""; if(snap.exists()) { snap.forEach(ch => { let u = ch.val(); html += `<div style="background:#fff; padding:10px; border:1px solid #ddd; margin-bottom:5px; font-size:13px;"><b>${u.name}</b> (${u.email})<br>Plan: <b>${plans[u.plan_id]?plans[u.plan_id].name:'None'}</b><br><span style="color:#2ecc71;">Account Name:</span> ${u.payment_account_name || 'N/A'}<br><span style="color:#e74c3c;">Sender Num:</span> ${u.payment_num}<br><span style="color:#e74c3c;">Trx ID (UID):</span> ${u.payment_trx}<br><button onclick="adminApprovePlan('${ch.key}')" class="admin-btn approve-btn" style="margin-top:10px; width:100%;">Approve Plan</button><div style="display:flex; gap:5px; margin-top:5px;"><input type="text" id="plan-rej-${ch.key}" placeholder="Reason for rejection" style="flex:1; padding:5px; border:1px solid #ddd; border-radius:4px; font-size:12px;"><button onclick="adminRejectPlan('${ch.key}')" class="admin-btn" style="margin:0;">Reject</button></div></div>`; }); } document.getElementById('admin-pending-plans').innerHTML = html || "<p style='font-size:13px; color:#777;'>No pending new plans.</p>"; });
+            pendingPlansQuery.on('value', snap => { let html = ""; if(snap.exists()) { snap.forEach(ch => { let u = ch.val(); html += `<div style="background:#fff; padding:10px; border:1px solid #ddd; margin-bottom:5px; font-size:13px;"><b>${u.name}</b> (${u.email})<br>Plan: <b>${plans[u.plan_id]?plans[u.plan_id].name:'None'}</b> | Method: <b style="color:#3498db;">${u.payment_method || 'EasyPaisa'}</b><br><span style="color:#2ecc71;">Account Name:</span> ${u.payment_account_name || 'N/A'}<br><span style="color:#e74c3c;">Sender Num:</span> ${u.payment_num}<br><span style="color:#e74c3c;">Trx ID (UID):</span> ${u.payment_trx}<br><button onclick="adminApprovePlan('${ch.key}')" class="admin-btn approve-btn" style="margin-top:10px; width:100%;">Approve Plan</button><div style="display:flex; gap:5px; margin-top:5px;"><input type="text" id="plan-rej-${ch.key}" placeholder="Reason for rejection" style="flex:1; padding:5px; border:1px solid #ddd; border-radius:4px; font-size:12px;"><button onclick="adminRejectPlan('${ch.key}')" class="admin-btn" style="margin:0;">Reject</button></div></div>`; }); } document.getElementById('admin-pending-plans').innerHTML = html || "<p style='font-size:13px; color:#777;'>No pending new plans.</p>"; });
             
             let pendingRenewalsQuery = db.ref('users').orderByChild('renew_plan_status').equalTo('pending');
-            pendingRenewalsQuery.on('value', snap => { let html = ""; if(snap.exists()) { snap.forEach(ch => { let u = ch.val(); html += `<div style="background:#fdf9e3; padding:10px; border:1px solid #f39c12; margin-bottom:5px; font-size:13px;"><b>${u.name}</b> (${u.email})<br>Advance Plan: <b>${plans[u.renew_plan_id]?plans[u.renew_plan_id].name:'None'}</b><br><span style="color:#2ecc71;">Account Name:</span> ${u.renew_payment_account_name || 'N/A'}<br><span style="color:#e74c3c;">Sender Num:</span> ${u.renew_payment_num}<br><span style="color:#e74c3c;">Trx ID (UID):</span> ${u.renew_payment_trx}<br><button onclick="adminApproveRenewal('${ch.key}')" class="admin-btn approve-btn" style="margin-top:10px; width:100%;">Approve Renewal</button><div style="display:flex; gap:5px; margin-top:5px;"><input type="text" id="renew-rej-${ch.key}" placeholder="Reason for rejection" style="flex:1; padding:5px; border:1px solid #ddd; border-radius:4px; font-size:12px;"><button onclick="adminRejectRenewal('${ch.key}')" class="admin-btn" style="margin:0;">Reject</button></div></div>`; }); } document.getElementById('admin-pending-renewals').innerHTML = html || "<p style='font-size:13px; color:#777;'>No pending renewals.</p>"; });
+            pendingRenewalsQuery.on('value', snap => { let html = ""; if(snap.exists()) { snap.forEach(ch => { let u = ch.val(); html += `<div style="background:#fdf9e3; padding:10px; border:1px solid #f39c12; margin-bottom:5px; font-size:13px;"><b>${u.name}</b> (${u.email})<br>Advance Plan: <b>${plans[u.renew_plan_id]?plans[u.renew_plan_id].name:'None'}</b> | Method: <b style="color:#3498db;">${u.renew_payment_method || 'EasyPaisa'}</b><br><span style="color:#2ecc71;">Account Name:</span> ${u.renew_payment_account_name || 'N/A'}<br><span style="color:#e74c3c;">Sender Num:</span> ${u.renew_payment_num}<br><span style="color:#e74c3c;">Trx ID (UID):</span> ${u.renew_payment_trx}<br><button onclick="adminApproveRenewal('${ch.key}')" class="admin-btn approve-btn" style="margin-top:10px; width:100%;">Approve Renewal</button><div style="display:flex; gap:5px; margin-top:5px;"><input type="text" id="renew-rej-${ch.key}" placeholder="Reason for rejection" style="flex:1; padding:5px; border:1px solid #ddd; border-radius:4px; font-size:12px;"><button onclick="adminRejectRenewal('${ch.key}')" class="admin-btn" style="margin:0;">Reject</button></div></div>`; }); } document.getElementById('admin-pending-renewals').innerHTML = html || "<p style='font-size:13px; color:#777;'>No pending renewals.</p>"; });
             
             let pendingWithdrawsQuery = db.ref('withdrawals').orderByChild('status').equalTo('Pending');
             pendingWithdrawsQuery.on('value', snap => { 
@@ -2837,7 +2991,6 @@
             }
         }
 
-        // Auto Scan & Ban Violators based on selected Anti-Bot Toggles [1]
         function runGlobalBotSafetyScan() {
             db.ref('users').once('value', (snap) => {
                 if (snap.exists()) {
@@ -2863,7 +3016,6 @@
                         }
                     }
 
-                    // Check Multi IP Bot rule violations [1]
                     if (appSettings.multi_ip_bot_enabled === true) {
                         for (let ip in ipGroups) {
                             let group = ipGroups[ip];
@@ -2877,7 +3029,6 @@
                         }
                     }
 
-                    // Check Multi Device Payment bot violations [1]
                     if (appSettings.third_party_payment_bot_enabled === true) {
                         for (let dev in deviceGroups) {
                             let group = deviceGroups[dev];
@@ -2954,32 +3105,48 @@
                 alert("Message Sent to User Dashboard!");
             });
         }
-
-        function adminSaveSettings() {
+          
+           function adminSaveSettings() {
             let stopEarn = document.getElementById('set-stop-earnings').value === 'true';
             let stopRes = document.getElementById('set-stop-reason').value.trim();
             let randAds = document.getElementById('set-random-ads').value === 'true';
             
+            let rewDaily = parseInt(document.getElementById('set-rew-daily').value);
+            let rewWeekly = parseInt(document.getElementById('set-rew-weekly').value);
+            let rewMonthly = parseInt(document.getElementById('set-rew-monthly').value);
+            let rewYearly = parseInt(document.getElementById('set-rew-yearly').value);
+            let levelReward = parseInt(document.getElementById('set-level-reward').value);
+
+            rewDaily = isNaN(rewDaily) ? 20 : rewDaily;
+            rewWeekly = isNaN(rewWeekly) ? 40 : rewWeekly;
+            rewMonthly = isNaN(rewMonthly) ? 80 : rewMonthly;
+            rewYearly = isNaN(rewYearly) ? 250 : rewYearly;
+            levelReward = isNaN(levelReward) ? 50 : levelReward;
+
+            let epName = document.getElementById('set-ep-name').value.trim() || "M.COM";
+            let epNumber = document.getElementById('set-ep-number').value.trim() || "PK.COM";
+            let jcName = document.getElementById('set-jc-name').value.trim() || "M.COM";
+            let jcNumber = document.getElementById('set-jc-number').value.trim() || "03000000000";
+
             let reqAds = parseInt(document.getElementById('set-req-ads').value) || 500;
             let reqLevel = parseInt(document.getElementById('set-req-level').value) || 10;
             let minW = parseInt(document.getElementById('set-min-withdraw').value) || 1200;
             let maxW = parseInt(document.getElementById('set-max-withdraw').value) || 50000;
-            let maxSalary = parseInt(document.getElementById('set-max-salary').value) || 250;
+            let maxSalary = parseInt(document.getElementById('set-max-salary').value);
+            maxSalary = isNaN(maxSalary) ? 250 : maxSalary;
 
             let baseFakeUsers = parseInt(document.getElementById('set-fake-users').value) || 250080;
-            let supportEmail = document.getElementById('set-support-email').value.trim() || "Email.com";
+            let supportEmail = document.getElementById('set-support-email').value.trim() || "titanicearning1@gmail.com";
             
-            // ADMIN INPUT STORAGE EXTENSION
             let previewLimit = parseInt(document.getElementById('set-preview-limit').value) || 5;
             let otpDurationVal = parseInt(document.getElementById('set-otp-duration').value) || 15;
             let paymentBotVal = document.getElementById('set-payment-bot').value === 'true';
             let ipBotVal = document.getElementById('set-ip-bot').value === 'true';
 
             let notif = document.getElementById('set-notif').value;
-            let notifLink = document.getElementById('set-notif-link').value.trim(); // NEW NOTIFICATION POPUP ACTION LINK EXTENSION
-            let bName = document.getElementById('set-bank-name').value.trim();
-            let bIban = document.getElementById('set-bank-iban').value.trim();
-            let iLimit = parseInt(document.getElementById('set-inv-limit').value) || 0;
+            let notifLink = document.getElementById('set-notif-link').value.trim();
+            let iLimit = parseInt(document.getElementById('set-inv-limit').value);
+            iLimit = isNaN(iLimit) ? 5 : iLimit;
             let bLink = document.getElementById('set-invite-link').value.trim();
             let gLink = document.getElementById('set-group-link').value.trim();
             
@@ -2987,6 +3154,17 @@
                 stop_earnings: stopEarn,
                 stop_reason: stopRes,
                 random_ads_enabled: randAds, 
+                reward_daily: rewDaily,
+                reward_weekly: rewWeekly,
+                reward_monthly: rewMonthly,
+                reward_yearly: rewYearly,
+                level_reward: levelReward,
+                easypaisa_name: epName,
+                easypaisa_number: epNumber,
+                jazzcash_name: jcName,
+                jazzcash_number: jcNumber,
+                admin_name: epName,
+                admin_iban: epNumber,
                 base_fake_users: baseFakeUsers,
                 support_email: supportEmail,
                 withdraw_required_ads: reqAds,
@@ -2995,9 +3173,7 @@
                 max_withdraw: maxW,
                 max_level_salary: maxSalary,
                 notification_text: notif,
-                notification_link: notifLink, // NEW ASSIGNMENT IN FIREBASE
-                admin_name: bName || "M.COM",
-                admin_iban: bIban || "PK.COM",
+                notification_link: notifLink,
                 invite_limit: iLimit,
                 base_invite_link: bLink || "https://www.titanicearning.apk.com/",
                 group_link: gLink || "https://whatsapp.com/channel/0029VbCcWry1nozD2cDpPb18",
@@ -3010,6 +3186,7 @@
                 runGlobalBotSafetyScan();
             });
         }
+
         function adminCreateTool() {
             let n = document.getElementById('tool-name').value.trim();
             let i = document.getElementById('tool-icon').value.trim() || 'fas fa-star';
@@ -3021,18 +3198,20 @@
                 document.getElementById('tool-link').value = '';
             });
         }
+
         function adminDeleteTool(id) {
             if(confirm("Are you sure you want to delete this custom tool?")) {
                 db.ref('custom_tools/'+id).remove();
             }
         }
+
         function adminCreatePlan() {
             let n = document.getElementById('new-plan-name').value.trim().toUpperCase();
             let p = parseInt(document.getElementById('new-plan-price').value);
             let v = parseInt(document.getElementById('new-plan-videos').value);
-            let r = parseInt(document.getElementById('new-plan-reward').value);
+            let r = parseFloat(document.getElementById('new-plan-reward').value);
             let d = parseInt(document.getElementById('new-plan-days').value) || 90; 
-            if(!n || !p || !v || !r) return alert("Please fill all fields!");
+            if(!n || !p || !v || isNaN(r)) return alert("Please fill all fields!");
             let maxId = 0;
             for(let key in plans) { if(parseInt(key) > maxId) maxId = parseInt(key); }
             let newId = maxId + 1;
@@ -3046,7 +3225,7 @@
             });
         }
 
-        // ================= ADMIN MANAGE PLANS WITH TOGGLE =================
+        // ================= ADMIN MANAGE PLANS, EDIT AD EARNINGS & ON-OFF TOGGLE =================
         function loadAdminManagePlansUI() {
             let plansHtml = "";
             for(let id in plans) {
@@ -3055,29 +3234,59 @@
                 let isOff = (p.status === 'off');
 
                 plansHtml += `
-                <div style="background:#fff; padding:10px; border:1px solid #ddd; margin-bottom:8px; border-radius:8px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="background:#fff; padding:10px; border:1px solid #ddd; margin-bottom:10px; border-radius:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                         <span style="font-size:13px;">
-                            <b>${p.name}</b> (${isOff ? '<span style="color:red; font-weight:bold;">OFF</span>' : '<span style="color:green; font-weight:bold;">ON</span>'})<br>
-                            <span style="color:#2ecc71;">Rs. ${p.price}</span> | ${d} Days
+                            <b>${p.name}</b> (${isOff ? '<span style="color:red; font-weight:bold;">OFF</span>' : '<span style="color:green; font-weight:bold;">ON</span>'}) | ${d} Days
                         </span>
                         <div style="display:flex; align-items:center;">
-                            <button onclick="adminTogglePlanStatus('${id}', '${p.status || 'active'}')" class="admin-btn" style="background:${isOff ? '#2ecc71' : '#f39c12'}; min-width:80px;">
+                            <button onclick="adminTogglePlanStatus('${id}', '${p.status || 'active'}')" class="admin-btn" style="background:${isOff ? '#2ecc71' : '#f39c12'}; min-width:75px;">
                                 ${isOff ? 'Turn ON' : 'Turn OFF'}
                             </button>
                             <button onclick="adminDeletePlan('${id}')" class="admin-btn" style="margin:0;">Delete</button>
                         </div>
                     </div>
+                    <div style="display:flex; gap:5px; align-items:flex-end; flex-wrap:wrap; background:#f9f9f9; padding:8px; border-radius:6px; border:1px solid #eee;">
+                        <div style="flex:1; min-width:70px;">
+                            <label style="font-size:10px; font-weight:bold; color:#555; display:block;">Price (Rs)</label>
+                            <input type="number" id="edit-plan-price-${id}" value="${p.price}" style="width:100%; padding:5px; border:1px solid #ccc; border-radius:4px; font-size:12px;">
+                        </div>
+                        <div style="flex:1; min-width:70px;">
+                            <label style="font-size:10px; font-weight:bold; color:#555; display:block;">Daily Ads</label>
+                            <input type="number" id="edit-plan-videos-${id}" value="${p.videos}" style="width:100%; padding:5px; border:1px solid #ccc; border-radius:4px; font-size:12px;">
+                        </div>
+                        <div style="flex:1; min-width:85px;">
+                            <label style="font-size:10px; font-weight:bold; color:#2ecc71; display:block;">Ad Earning (Rs)</label>
+                            <input type="number" step="0.01" id="edit-plan-reward-${id}" value="${p.ad_reward}" style="width:100%; padding:5px; border:1px solid #2ecc71; border-radius:4px; font-size:12px; font-weight:bold;">
+                        </div>
+                        <button onclick="adminUpdatePlan('${id}')" class="admin-btn approve-btn" style="margin:0; height:29px; padding:0 12px; font-weight:bold;">Save</button>
+                    </div>
                 </div>`;
             }
             
-            // RESET BUTTON IN DATABASE CONTAINER TO ALIGN ALL USER DESIRED CONFIGS IN REALTIME (NEW)
-            plansHtml += `<button onclick="adminResetPlansToDefault()" class="admin-btn approve-btn" style="width:100%; margin-top:10px; font-weight:bold;"><i class="fas fa-sync-alt"></i> Reset All Database Plans to New Prices</button>`;
+            plansHtml += `<button onclick="adminResetPlansToDefault()" class="admin-btn approve-btn" style="width:100%; margin-top:10px; font-weight:bold;"><i class="fas fa-sync-alt"></i> Reset All Database Plans to Default Prices</button>`;
             
             document.getElementById('admin-manage-plans').innerHTML = plansHtml || "<p style='font-size:12px; color:#777;'>No plans available.</p>";
         }
 
-        // NEW MANUAL HARD RESET HELPER
+        function adminUpdatePlan(id) {
+            let newPrice = parseInt(document.getElementById('edit-plan-price-' + id).value);
+            let newVideos = parseInt(document.getElementById('edit-plan-videos-' + id).value);
+            let newReward = parseFloat(document.getElementById('edit-plan-reward-' + id).value);
+
+            if (isNaN(newPrice) || isNaN(newVideos) || isNaN(newReward) || newPrice < 0 || newVideos < 1 || newReward < 0) {
+                return alert("Please enter valid numbers for Price, Daily Ads, and Ad Earning!");
+            }
+
+            db.ref('plans/' + id).update({
+                price: newPrice,
+                videos: newVideos,
+                ad_reward: newReward
+            }).then(() => {
+                alert(`Plan ${plans[id].name} updated! New Per-Ad Earning: Rs. ${newReward}`);
+            });
+        }
+
         function adminResetPlansToDefault() {
             if (confirm("Are you sure you want to reset all database plans to the default price configuration? This will update all existing plan prices on Firebase instantly.")) {
                 db.ref('plans').set(defaultPlans).then(() => {
